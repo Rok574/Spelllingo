@@ -1,0 +1,748 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fa">
+<title>Spelllingo</title>
+<style>
+:root {
+  --bg:#f4f6fa;
+  --glass:rgba(255,255,255,.76);
+  --text:#202633;
+  --muted:#8993a3;
+  --blue:#397ee8;
+  --blue-light:#eaf2ff;
+  --green:#239b70;
+  --red:#d65b65;
+  --line:rgba(40,55,80,.09);
+  --shadow:0 12px 40px rgba(31,48,78,.07);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(190,215,255,.32),transparent 38%),
+    radial-gradient(ellipse at 100% 25%,rgba(215,225,255,.25),transparent 35%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app{width:min(100% - 28px,680px);margin:auto;padding:22px 0 calc(35px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.7px}
+.logo{
+  width:35px;height:35px;display:grid;place-items:center;border-radius:12px;
+  color:white;background:linear-gradient(145deg,#70aaff,#3974df);
+  box-shadow:0 5px 14px rgba(57,126,232,.23)
+}
+.header-actions{display:flex;gap:8px}
+.icon-btn{
+  width:40px;height:40px;border:1px solid var(--line);border-radius:14px;
+  background:var(--glass);color:#667184;backdrop-filter:blur(18px);
+}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:15px}
+.stat,.panel,.tool{
+  border:1px solid rgba(255,255,255,.85);background:var(--glass);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+}
+.stat{padding:13px 15px;border-radius:18px}
+.stat-label{font-size:10px;color:var(--muted);font-weight:750;letter-spacing:.7px;text-transform:uppercase}
+.stat-value{margin-top:5px;font-size:22px;font-weight:800;letter-spacing:-.5px}
+.panel{padding:23px;border-radius:27px;box-shadow:var(--shadow)}
+.progress-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:11px}
+.eyebrow,.counter{font-size:11px;font-weight:750;color:var(--muted);letter-spacing:.6px}
+.progress-track{height:6px;background:rgba(110,125,150,.13);border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#70aaff,#397ee8);transition:width .25s}
+.question{text-align:center;padding:35px 0 24px}
+h1{font-size:clamp(24px,5vw,30px);letter-spacing:-.9px;margin:0;font-weight:800}
+.subtitle{color:var(--muted);font-size:13px;margin:9px 0 0}
+.prompt-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:25px}
+.prompt-word{
+  font-size:clamp(37px,9vw,52px);font-weight:850;letter-spacing:1px;
+  overflow-wrap:anywhere;max-width:100%;min-height:60px
+}
+.speaker{
+  flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;
+  border:1px solid rgba(57,126,232,.15);border-radius:15px;
+  color:var(--blue);background:var(--blue-light)
+}
+.speaker:active{transform:scale(.93)}
+.speaker.speaking{background:#d6e7ff}
+.answer-display{
+  min-height:58px;display:flex;align-items:center;justify-content:center;
+  padding:10px 14px;border:1.5px solid rgba(105,125,155,.18);
+  border-radius:17px;background:rgba(255,255,255,.78);
+  font-size:21px;font-weight:750;letter-spacing:2px;
+  overflow-wrap:anywhere;text-align:center
+}
+.answer-display.empty{color:#aab2bf;font-size:14px;font-weight:450;letter-spacing:0}
+.keyboard{display:grid;gap:7px;margin-top:16px;user-select:none}
+.key-row{display:flex;justify-content:center;gap:5px}
+.key{
+  flex:1;max-width:49px;height:43px;border:1px solid rgba(90,110,140,.1);
+  border-radius:11px;background:rgba(255,255,255,.85);
+  color:#394253;font-size:15px;font-weight:700;
+  box-shadow:0 2px 0 rgba(30,45,70,.06);transition:.1s
+}
+.key:active{transform:translateY(2px);background:#e9eff9;box-shadow:none}
+.key.special{max-width:75px;background:rgba(230,235,244,.9);color:#657187;font-size:12px}
+.key.space{max-width:130px}
+.primary{
+  width:100%;min-height:53px;margin-top:18px;border:0;border-radius:17px;
+  color:white;background:linear-gradient(110deg,#5796f5,#3478e5);
+  box-shadow:0 7px 18px rgba(57,126,232,.19);font-size:15px;font-weight:780;
+}
+.primary:active{transform:scale(.985)}
+.primary:disabled{opacity:.5}
+.feedback{display:none;margin-top:15px;padding:15px;border-radius:16px;line-height:1.5}
+.feedback.show{display:block}
+.feedback.good{background:#e7f7ef;color:#187b57}
+.feedback.bad{background:#fff0f0;color:#b44450}
+.feedback-title{font-weight:800;font-size:14px}
+.feedback-detail{font-size:13px;margin-top:4px}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.tool{min-height:46px;border-radius:15px;color:#5d687a;font-size:12px;font-weight:700}
+.tool:active{background:#eaf1fc}
+.status{text-align:center;color:#9aa3b1;font-size:11px;margin-top:17px;min-height:16px}
+.modal-bg{
+  display:none;position:fixed;z-index:5;inset:0;padding:18px;
+  align-items:center;justify-content:center;background:rgba(23,32,48,.28);
+  backdrop-filter:blur(9px)
+}
+.modal-bg.open{display:flex}
+.modal{
+  width:min(100%,480px);max-height:82vh;overflow:auto;padding:22px;
+  border:1px solid white;border-radius:24px;background:rgba(250,252,255,.96);
+  box-shadow:0 20px 70px rgba(20,35,60,.2)
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.modal-head h2{margin:0;font-size:21px}
+.close{width:34px;height:34px;border:0;border-radius:50%;background:#edf0f5;color:#667184;font-size:20px}
+.modal-input{
+  width:100%;height:47px;padding:0 13px;border:1px solid var(--line);
+  border-radius:13px;background:white;font:inherit;outline:none
+}
+.modal-action{height:45px;padding:0 15px;border:0;border-radius:13px;background:var(--blue);color:white;font-weight:750}
+.result{margin-top:13px;padding:14px;border:1px solid var(--line);border-radius:15px;background:white}
+.result h3{margin:0 0 7px;font-size:16px}
+.result p{margin:6px 0;color:#687386;font-size:13px;line-height:1.5}
+.small{padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:white;color:#526177;font-size:12px;font-weight:700}
+@media(max-width:480px){
+  .app{width:calc(100% - 22px);padding-top:16px}
+  .panel{padding:18px 14px}
+  .key{height:40px;border-radius:9px}
+  .stat{padding:11px}
+  .stat-value{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">S</div>Spelllingo</div>
+    <div class="header-actions">
+      <button class="icon-btn" id="dictionaryTop" aria-label="Dictionary">⌕</button>
+      <button class="icon-btn" id="importTop" aria-label="Import words">＋</button>
+      <button class="icon-btn" id="settingsTop" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-label">XP</div><div class="stat-value" id="xp">0</div></div>
+    <div class="stat"><div class="stat-label">Streak</div><div class="stat-value" id="streak">0 days</div></div>
+    <div class="stat"><div class="stat-label">Words</div><div class="stat-value" id="wordCount">0</div></div>
+  </section>
+
+  <main class="panel">
+    <div class="progress-top">
+      <span class="eyebrow" id="lesson">SPELLING PRACTICE</span>
+      <span class="counter" id="counter">Question 1</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+
+    <section class="question">
+      <h1 id="heading">Spell the word</h1>
+      <p class="subtitle" id="subtitle">Correct the spelling shown below.</p>
+      <div class="prompt-row">
+        <div class="prompt-word" id="prompt">FONE</div>
+        <button class="speaker" id="speaker" aria-label="Hear word">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M19 5a10 10 0 0 1 0 14"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <div class="answer-display empty" id="answerDisplay">Your answer appears here</div>
+
+    <div class="keyboard" id="keyboard">
+      <div class="key-row">
+        <button class="key" data-letter="Q">Q</button><button class="key" data-letter="W">W</button>
+        <button class="key" data-letter="E">E</button><button class="key" data-letter="R">R</button>
+        <button class="key" data-letter="T">T</button><button class="key" data-letter="Y">Y</button>
+        <button class="key" data-letter="U">U</button><button class="key" data-letter="I">I</button>
+        <button class="key" data-letter="O">O</button><button class="key" data-letter="P">P</button>
+      </div>
+      <div class="key-row">
+        <button class="key" data-letter="A">A</button><button class="key" data-letter="S">S</button>
+        <button class="key" data-letter="D">D</button><button class="key" data-letter="F">F</button>
+        <button class="key" data-letter="G">G</button><button class="key" data-letter="H">H</button>
+        <button class="key" data-letter="J">J</button><button class="key" data-letter="K">K</button>
+        <button class="key" data-letter="L">L</button>
+      </div>
+      <div class="key-row">
+        <button class="key special" data-action="back">⌫</button>
+        <button class="key" data-letter="Z">Z</button><button class="key" data-letter="X">X</button>
+        <button class="key" data-letter="C">C</button><button class="key" data-letter="V">V</button>
+        <button class="key" data-letter="B">B</button><button class="key" data-letter="N">N</button>
+        <button class="key" data-letter="M">M</button>
+        <button class="key special" data-action="clear">Clear</button>
+      </div>
+    </div>
+
+    <button class="primary" id="submit">Check answer</button>
+    <div class="feedback" id="feedback" aria-live="polite">
+      <div class="feedback-title" id="feedbackTitle"></div>
+      <div class="feedback-detail" id="feedbackDetail"></div>
+    </div>
+  </main>
+
+  <div class="tools">
+    <button class="tool" id="dictionaryButton">Dictionary</button>
+    <button class="tool" id="importButton">Import words</button>
+    <button class="tool" id="wikiButton">Wikipedia</button>
+  </div>
+  <div class="status" id="status">Loading your word collection…</div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <section class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="modalTitle">Dictionary</h2>
+      <button class="close" id="closeModal">×</button>
+    </div>
+    <div id="modalContent"></div>
+  </section>
+</div>
+<input type="file" id="fileInput" accept=".txt,text/plain" hidden>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const STORAGE = "spelllingo-glass-v4";
+
+/* Starter spelling pairs plus a substantial offline word collection. */
+const PAIRS = [
+["PHONE","FONE"],["WAS","WUZ"],["THEY","THAY"],["LOVE","LUV"],
+["SCHOOL","SKOOL"],["ENOUGH","ENUF"],["SAID","SED"],["BECAUSE","CUZ"],
+["NIGHT","NITE"],["WHEN","WEN"],["THROUGH","THRU"],["PEOPLE","PEEPLE"],
+["FRIEND","FREND"],["BEAUTIFUL","BEUTIFUL"],["RECEIVE","RECIEVE"],
+["DEFINITELY","DEFINATELY"],["BUSINESS","BUSNESS"],["DIFFERENT","DIFFRENT"],
+["TOMORROW","TOMOROW"],["ANSWER","ANSER"],["FAVORITE","FAVRITE"],
+["ALREADY","ALLREADY"],["BEFORE","BEFOR"],["SPECIAL","SPESHAL"],
+["EXCITED","EXCITID"],["CALENDAR","CALENDER"],["SEPARATE","SEPERATE"],
+["BELIEVE","BELEIVE"],["IMPORTANT","IMPORTENT"],["EXAMPLE","EXSAMPLE"],
+["REMEMBER","REMEBER"],["INTERESTING","INTRESTING"],["LIBRARY","LIBARY"],
+["OCCASION","OCASION"],["ADDRESS","ADRESS"],["FEBRUARY","FEBUARY"],
+["KNOWLEDGE","KNOWLEGE"],["ENVIRONMENT","ENVIROMENT"],
+["APPEARANCE","APPEARENCE"],["BEGINNING","BEGINING"],["CARRYING","CARRING"],
+["TUESDAY","TUSDAY"],["WEDNESDAY","WENSDAY"],["GOVERNMENT","GOVERNMINT"],
+["MYSTERY","MISTERY"],["EXERCISE","EXCERCISE"],["WEIRD","WIERD"],
+["OCCURRED","OCCURED"],["SUCCESSFUL","SUCCESFUL"],["ARGUMENT","ARGUEMENT"],
+["RESTAURANT","RESTURANT"],["INDEPENDENT","INDEPENDANT"],
+["PRIVILEGE","PRIVILEDGE"],["CONVENIENT","CONVINIENT"],
+["IMMEDIATELY","IMEDIATELY"],["EXPERIENCE","EXPERIANCE"],
+["LANGUAGE","LANGUAGE"],["THOUGHT","THOT"],["BROUGHT","BROT"],
+["WRITING","RITING"],["WRONG","RONG"],["WHOLE","HOLE"],
+["WHICH","WICH"],["THERE","THARE"],["THEIR","THARE"],
+["WOULD","WOOD"],["SHOULD","SHUD"],["COULD","CUD"],
+["ALWAYS","ALLWAYS"],["SOMETHING","SOMETHINGG"],["WITHOUT","WITHOT"],
+["ANOTHER","ANOTHER"],["TOGETHER","TOGETHER"],["ACTUALLY","ACTUALY"],
+["PROBABLY","PROBLY"],["USUALLY","USUALY"],["THOUGHT","THOUGHTT"]
+];
+
+const COMMON_WORDS = `
+about above across act action activity actually add after again against age ago
+air all allow almost alone along already also although always amazing among amount
+animal answer any anyone anything appear area around arrive art ask away baby back
+bad ball bank base basic beach beautiful become bed before begin behind believe
+best better between big bird bit black blue body book both box boy break bring
+brother build business busy buy call camera can car care carry case cat catch cause
+change check child city class clean clear close cold color come common company
+complete computer consider continue control cook cool copy cost could country course
+create cut dark data day decide deep develop did different difficult dinner do doctor
+dog door down draw dream drive during each early earth easy eat education effect egg
+either else end energy enjoy enough enter entire environment especially even ever
+every everyone everything example experience explain eye face fact family far fast
+father favorite feel few field find fine finish first fish five follow food for form
+found four friend from front full fun game garden gave general get girl give glass
+go good government great green group grow guess had half hand happen happy hard
+has have he head hear heart help her here high history hold home hope house how
+however human idea important improve in include information interest into issue it
+its job just keep key kind know language large last late later learn least leave
+left less let letter life light like line list little live local long look lose lot
+love low made make man many map mark matter may me mean measure meet member memory
+men message middle might mind minute miss money month more morning most mother move
+much music must my name near need never new next night no north not note nothing now
+number object of off offer office often old on once one only open order other our
+out over own page paper parent part party pass past people perhaps person picture
+place plan play point popular position possible power practice present pretty problem
+program public put question quick quite read real really reason receive record red
+remember report research rest result return right river road room run said same
+school science sea second see seem seen sell send sense sentence separate service
+set seven several she short should show side simple since sing sister sit six small
+so social some someone something sometimes son soon sound south special spell
+spelling spend sport stand start state stay step still stop story street strong
+student study such summer sure system table take talk teacher tell ten test than
+thank that the their them then there these they thing think this those though thought
+three through time to today together told too took top town travel tree true try turn
+two under understand until up upon us use usual very view visit voice wait walk want
+war warm was watch water way we wear weather week well went were west what when where
+whether which while white who whole why wide wife will win wind window wish with
+without woman women word work world would write wrong year yes yet you young your
+ability accept account achieve act active actual address advice afraid afternoon
+agree ahead airport album alive almost alone already amazing ancient anger ankle
+announce annual anybody anywhere apple apply April artist asleep attention autumn
+balance banana basic basket battery bedroom behave belong bicycle birthday blanket
+border bottle bottom brain branch brave breakfast bridge bright brother bubble bucket
+butter button cabin calculate careful carpet cartoon ceiling celebrate century certain
+challenge champion channel chapter character cheerful chocolate circle citizen climate
+climb clothing cloudy coach coast collect college comfort comfortable command compare
+competition condition connect connection contain conversation corner correct courage
+creative creature culture curious customer daily danger daughter debate December decide
+decision delicious describe design detail dictionary direction discover discussion
+distance doctor dollar double dragon drawer driver eagle earlier eastern economy edge
+editor effort either electric electricity elephant elevator email emergency emotion
+empty encourage enemy engine enormous equal equipment escape especially essential event
+exact excellent excited exciting exercise existence expensive expert explain extra
+factory failure familiar famous fashion feature February feeling festival figure finally
+finger finish flame flight flower football forest forget forgive forward freedom fresh
+Friday friendly future galaxy garage garbage general gentle geography giant gift ginger
+global golden goodbye grammar grocery ground guard guess guitar hallway handle happen
+happiness healthy helpful hero hidden holiday honest honey hospital hotel hundred hungry
+iceberg imagine imagination image imagine immediately impossible independent individual
+industry influence inside instant instead instruction instrument intelligent introduce
+invent invitation island jacket January jealous journey judge juice junior kitchen
+knock knowledge label ladder language laptop laundry leader leather lesson library
+license lightning limit listen little machine magazine magic manager manner market
+marriage material mathematics meaning medical medicine meeting melody member mention
+message metal method midnight million minimum mirror mistake modern moment Monday
+mountain movement museum musical mystery natural necessary necklace neighbor nervous
+network newspaper nobody normal notice November nowhere number object October ocean
+October opposite ordinary original outside package painting paragraph parent partner
+passenger patience peaceful pencil percent perfect permission personal photograph physics
+planet plastic pleasant plenty pocket police polite popular population practice prepare
+pressure pretend previous principal principle printer private probably process produce
+product professor promise pronounce protect proud provide pumpkin purpose puzzle quality
+quarter question quickly quiet rabbit radio rather realize really reason receive recent
+recipe recognize recommend record rectangle recycle regular relationship remember repair
+repeat replace reply report request respect responsible restaurant result rhythm ridiculous
+right rocket rough round routine Saturday safety sandwich Saturday schedule scissors
+secret section security select sentence serious service shadow shape share shelter signal
+similar simple sincere single sister situation skate skeleton skill slippery smooth
+snowflake society solution somewhere special speech spelling spider spirit split station
+stomach strange strategy strength stretch structure student suddenly suggestion suitable
+Sunday surprise survive sweater swimming symbol sympathy table tablet talented target
+teacher technology telephone television temperature temporary terrible theater therefore
+thousand Thursday thunder ticket together tomorrow tonight total toward tradition traffic
+training treasure triangle trouble Tuesday umbrella understand universe university unusual
+useful vacation valuable variety vegetable vehicle version video village violin visitor
+volunteer waiting wallet wander warning warrior washing waste waterfall waterfall wealth
+Wednesday welcome western whisper whistle whenever wherever whether whisper wonderful
+wonderful worried writer yesterday yourself
+`.trim().split(/\s+/);
+
+function newId(){return "custom_"+Math.random().toString(36).slice(2,10)}
+function makeEntry(word,miss="",source="custom"){
+  return {id:newId(),word:word.toUpperCase(),miss:miss.toUpperCase(),source};
+}
+function starterEntries(){
+  return PAIRS.map(([word,miss],i)=>({id:"pair_"+i,word,miss,source:"starter"}));
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(STORAGE));
+    if(s&&Array.isArray(s.entries))return {
+      entries:s.entries,xp:s.xp||0,streak:s.streak||0,lastDay:s.lastDay||"",
+      turn:s.turn||0,completed:s.completed||0,stats:s.stats||{}
+    };
+  }catch(e){}
+  return {entries:starterEntries(),xp:0,streak:0,lastDay:"",turn:0,completed:0,stats:{}};
+}
+let state=load();
+let current=null;
+let answer="";
+let stage="question";
+let questionNumber=0;
+let dictCache={};
+
+function save(){
+  try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(e){}
+}
+function statsFor(entry){
+  if(!state.stats[entry.id])state.stats[entry.id]={seen:0,correct:0,wrong:0,due:0,interval:2};
+  return state.stats[entry.id];
+}
+function updateStats(){
+  $("xp").textContent=state.xp;
+  $("streak").textContent=state.streak+" "+(state.streak===1?"day":"days");
+  $("wordCount").textContent=state.entries.length.toLocaleString();
+  $("counter").textContent="Question "+Math.max(1,questionNumber);
+  $("progress").style.width=(state.completed%10)*10+"%";
+}
+function dateKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function recordDay(){
+  const today=dateKey();
+  if(state.lastDay===today)return;
+  if(!state.lastDay)state.streak=1;
+  else{
+    const a=new Date(state.lastDay+"T12:00:00");
+    const b=new Date(today+"T12:00:00");
+    state.streak=Math.round((b-a)/86400000)===1?state.streak+1:1;
+  }
+  state.lastDay=today;
+}
+function chooseWord(){
+  const entries=state.entries.filter(e=>e.word);
+  if(!entries.length)return null;
+  const due=entries.filter(e=>statsFor(e).due>0&&statsFor(e).due<=state.turn);
+  if(due.length)return due.sort((a,b)=>statsFor(a).due-statsFor(b).due)[0];
+  const unseen=entries.filter(e=>statsFor(e).seen===0);
+  if(unseen.length)return unseen[Math.floor(Math.random()*Math.min(unseen.length,8))];
+  const weak=[...entries].sort((a,b)=>{
+    const x=statsFor(a),y=statsFor(b);
+    return (x.correct-x.wrong*2)-(y.correct-y.wrong*2);
+  });
+  return weak[Math.floor(Math.random()*Math.min(weak.length,12))];
+}
+function renderAnswer(){
+  const display=$("answerDisplay");
+  display.textContent=answer||"Your answer appears here";
+  display.classList.toggle("empty",!answer);
+}
+function feedback(type,title,detail){
+  $("feedback").className="feedback show "+type;
+  $("feedbackTitle").textContent=title;
+  $("feedbackDetail").textContent=detail;
+}
+function hideFeedback(){$("feedback").className="feedback"}
+function nextQuestion(){
+  stage="question";answer="";current=chooseWord();
+  $("submit").disabled=false;
+  $("submit").textContent="Check answer";
+  $("heading").textContent="Spell the word";
+  $("subtitle").textContent="Use the keyboard below to enter the spelling.";
+  hideFeedback();renderAnswer();
+  if(!current){
+    $("heading").textContent="All done!";
+    $("prompt").textContent="✓";
+    $("subtitle").textContent="Add more words to continue.";
+    $("submit").disabled=true;
+    return;
+  }
+  questionNumber++;
+  statsFor(current).seen++;
+  $("lesson").textContent=current.miss?"SPELLING PRACTICE":"LISTEN AND SPELL";
+  $("prompt").textContent=current.miss||"••••••";
+  save();updateStats();
+}
+function addLetter(letter){
+  if(stage==="done")return;
+  if(answer.length>=30)return;
+  answer+=letter;renderAnswer();
+}
+function eraseLetter(){answer=answer.slice(0,-1);renderAnswer()}
+function clearAnswer(){answer="";renderAnswer()}
+
+function submit(){
+  if(!current)return;
+  if(stage==="reveal"){
+    stage="correction";
+    answer="";
+    $("heading").textContent="Now spell it yourself";
+    $("subtitle").textContent="The correct spelling stays visible above.";
+    $("prompt").textContent=current.word;
+    $("submit").textContent="Check spelling";
+    hideFeedback();renderAnswer();
+    return;
+  }
+  if(!answer.trim()){
+    feedback("bad","Type an answer first","Tap the letters on the on-screen keyboard.");
+    return;
+  }
+  if(answer===current.word){
+    if(stage==="correction"){
+      const s=statsFor(current);
+      s.correct++;
+      s.interval=1;
+      s.due=state.turn+1;
+      state.turn++;
+      state.completed++;
+      recordDay();save();updateStats();
+      stage="done";
+      $("submit").textContent="Continue";
+      feedback("good","That's correct!","You fixed the spelling. This word will return soon.");
+      return;
+    }
+    const s=statsFor(current);
+    s.correct++;
+    s.interval=Math.min(40,Math.max(2,s.interval*2));
+    state.turn++;
+    s.due=state.turn+s.interval;
+    state.xp+=10;
+    state.completed++;
+    recordDay();save();updateStats();
+    stage="done";
+    $("submit").textContent="Continue";
+    feedback("good","Correct!","+10 XP. Nice work.");
+    return;
+  }
+  if(stage==="correction"){
+    answer="";renderAnswer();
+    feedback("bad","Try again","The correct spelling is still shown above. Enter it again.");
+    return;
+  }
+  const s=statsFor(current);
+  s.wrong++;s.interval=1;s.due=state.turn+1;
+  stage="reveal";
+  $("heading").textContent="Not quite!";
+  $("subtitle").textContent="Here's the correct spelling.";
+  $("prompt").textContent=current.word;
+  $("submit").textContent="Try again";
+  answer="";renderAnswer();
+  save();
+  feedback("bad","Correct spelling: "+current.word,"Press Try again, then type the word you see.");
+}
+$("submit").addEventListener("click",()=>{
+  if(stage==="done"){nextQuestion();return}
+  submit();
+});
+
+/* The on-screen keyboard is the only way to enter an answer. */
+$("keyboard").addEventListener("click",event=>{
+  const key=event.target.closest("button");
+  if(!key||stage==="done")return;
+  if(key.dataset.letter)addLetter(key.dataset.letter);
+  if(key.dataset.action==="back")eraseLetter();
+  if(key.dataset.action==="clear")clearAnswer();
+});
+
+/* Ignore physical typing so it cannot accidentally enter an answer.
+   Browser shortcuts such as Cmd+R and Ctrl+L are left alone. */
+document.addEventListener("keydown",event=>{
+  const modalOpen=$("modalBg").classList.contains("open");
+  if(modalOpen)return;
+  if(event.metaKey||event.ctrlKey||event.altKey)return;
+  if(/^[a-z]$/i.test(event.key)||event.key==="Backspace"||event.key===" "){
+    event.preventDefault();
+  }
+  if(event.key==="Enter"){
+    event.preventDefault();
+    if(stage==="done")nextQuestion();else submit();
+  }
+});
+
+/* Pronunciation always reads the correct spelling. */
+$("speaker").addEventListener("click",()=>{
+  if(!current||!("speechSynthesis"in window))return;
+  speechSynthesis.cancel();
+  const button=$("speaker");
+  button.classList.add("speaking");
+  const utterance=new SpeechSynthesisUtterance(current.word.toLowerCase());
+  utterance.lang="en-US";utterance.rate=.84;
+  utterance.onend=()=>button.classList.remove("speaking");
+  utterance.onerror=()=>button.classList.remove("speaking");
+  speechSynthesis.speak(utterance);
+});
+
+/* Automatically expand the word collection using a public English word list.
+   The app still works with the built-in words if the network is unavailable. */
+async function discoverWords(){
+  const url="https://raw.githubusercontent.com/first20hours/google-10000-english/master/20k.txt";
+  try{
+    $("status").textContent="Finding more English words…";
+    const response=await fetch(url);
+    if(!response.ok)throw new Error("Word list unavailable");
+    const text=await response.text();
+    const known=new Set(state.entries.map(e=>e.word));
+    const candidates=text.split(/\r?\n/).map(w=>w.trim().toUpperCase())
+      .filter(w=>/^[A-Z]{3,12}$/.test(w)&&!known.has(w));
+    let added=0;
+    for(const word of candidates){
+      if(added>=2500)break;
+      if(known.has(word))continue;
+      state.entries.push(makeEntry(word,"","online"));
+      known.add(word);added++;
+    }
+    save();updateStats();
+    $("status").textContent=added
+      ?`Found ${added.toLocaleString()} new words. Your collection is growing!`
+      :"Your word collection is up to date.";
+  }catch(error){
+    $("status").textContent="Using your built-in word collection. More words can be imported anytime.";
+  }
+}
+
+/* Local word additions and imports. */
+function addWord(word,miss=""){
+  word=word.trim().toUpperCase();miss=miss.trim().toUpperCase();
+  if(!/^[A-Z][A-Z '-]{1,24}$/.test(word))return false;
+  if(state.entries.some(e=>e.word===word&&e.miss===miss))return false;
+  state.entries.push(makeEntry(word,miss));
+  return true;
+}
+function openModal(title,html){
+  $("modalTitle").textContent=title;
+  $("modalContent").innerHTML=html;
+  $("modalBg").classList.add("open");
+}
+function closeModal(){$("modalBg").classList.remove("open")}
+$("closeModal").addEventListener("click",closeModal);
+$("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+function openImport(){
+  openModal("Import words",`
+    <p style="font-size:13px;color:#687386;line-height:1.6">
+      Choose a .txt file. Use one word per line, or CORRECT|MISSPELLING for spelling practice.
+    </p>
+    <div class="result">
+      <p>PHONE|FONE</p><p>BECAUSE|CUZ</p><p>ELEPHANT</p>
+    </div>
+    <button class="modal-action" id="chooseFile" style="margin-top:14px">Choose text file</button>
+    <p id="importStatus" style="font-size:13px;color:#687386"></p>
+  `);
+  $("chooseFile").onclick=()=>$("fileInput").click();
+}
+$("fileInput").addEventListener("change",async e=>{
+  const file=e.target.files[0];if(!file)return;
+  const lines=(await file.text()).split(/\r?\n/);
+  let added=0;
+  for(const line of lines){
+    const parts=line.trim().split("|");
+    if(!line.trim()||line.trim().startsWith("#"))continue;
+    if(addWord(parts[0],parts[1]||""))added++;
+  }
+  save();updateStats();
+  $("importStatus").textContent=`Added ${added} new words.`;
+  e.target.value="";
+});
+$("importTop").onclick=openImport;
+$("importButton").onclick=openImport;
+
+/* Dictionary lookup. */
+async function dictionaryLookup(word){
+  const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));
+  if(!response.ok)throw new Error("Not found");
+  return (await response.json())[0];
+}
+function openDictionary(){
+  openModal("Dictionary",`
+    <form id="dictForm" style="display:flex;gap:8px">
+      <input class="modal-input" id="dictWord" placeholder="Look up a word…">
+      <button class="modal-action">Search</button>
+    </form>
+    <div id="dictResult" style="margin-top:12px;color:#687386;font-size:13px">Look up a word to see its meaning.</div>
+  `);
+  $("dictForm").onsubmit=async e=>{
+    e.preventDefault();
+    const word=$("dictWord").value.trim();
+    if(!word)return;
+    $("dictResult").textContent="Looking it up…";
+    try{
+      const data=dictCache[word]||await dictionaryLookup(word);
+      dictCache[word]=data;
+      const result=$("dictResult");result.replaceChildren();
+      const h=document.createElement("h3");h.textContent=data.word;result.appendChild(h);
+      if(data.phonetic){const p=document.createElement("p");p.textContent=data.phonetic;result.appendChild(p)}
+      const audio=data.phonetics?.find(x=>x.audio)?.audio;
+      if(audio){
+        const b=document.createElement("button");b.className="small";b.textContent="Play pronunciation";
+        b.onclick=()=>new Audio(audio).play();result.appendChild(b);
+      }
+      (data.meanings||[]).slice(0,4).forEach(m=>{
+        const card=document.createElement("div");card.className="result";
+        const h=document.createElement("h3");h.textContent=m.partOfSpeech;card.appendChild(h);
+        (m.definitions||[]).slice(0,2).forEach(d=>{
+          const p=document.createElement("p");p.textContent=d.definition;card.appendChild(p);
+        });
+        result.appendChild(card);
+      });
+      const add=document.createElement("button");add.className="small";
+      add.textContent="Add to practice";
+      add.onclick=()=>{const ok=addWord(word);save();updateStats();add.textContent=ok?"Added!":"Already in your list"};
+      result.appendChild(add);
+    }catch(err){$("dictResult").textContent="Couldn't find that word. Try another spelling."}
+  };
+  $("dictWord").value=current?.word||"";
+}
+$("dictionaryTop").onclick=openDictionary;
+$("dictionaryButton").onclick=openDictionary;
+
+/* Wikipedia search. */
+function openWikipedia(){
+  openModal("Wikipedia",`
+    <form id="wikiForm" style="display:flex;gap:8px">
+      <input class="modal-input" id="wikiWord" placeholder="Search a topic…">
+      <button class="modal-action">Search</button>
+    </form>
+    <div id="wikiResult" style="margin-top:12px;font-size:13px;color:#687386">Search Wikipedia for a topic.</div>
+  `);
+  $("wikiForm").onsubmit=async e=>{
+    e.preventDefault();
+    const q=$("wikiWord").value.trim();if(!q)return;
+    $("wikiResult").textContent="Searching…";
+    try{
+      const res=await fetch("https://en.wikipedia.org/w/rest.php/v1/search/page?q="+encodeURIComponent(q)+"&limit=5");
+      const data=await res.json();const box=$("wikiResult");box.replaceChildren();
+      (data.pages||[]).forEach(page=>{
+        const card=document.createElement("div");card.className="result";
+        const h=document.createElement("h3");h.textContent=page.title;card.appendChild(h);
+        const p=document.createElement("p");p.textContent=page.description||page.excerpt||"";card.appendChild(p);
+        const a=document.createElement("a");a.href="https://en.wikipedia.org/wiki/"+encodeURIComponent(page.key);
+        a.target="_blank";a.rel="noopener noreferrer";a.textContent="Read article";card.appendChild(a);
+        box.appendChild(card);
+      });
+      if(!data.pages?.length)box.textContent="No results found.";
+    }catch(err){$("wikiResult").textContent="Couldn't connect to Wikipedia."}
+  };
+}
+$("wikiButton").onclick=openWikipedia;
+
+/* Settings and reset. */
+$("settingsTop").onclick=()=>{
+  openModal("Settings",`
+    <div class="result">
+      <h3>Your progress</h3>
+      <p>XP: ${state.xp}</p>
+      <p>Streak: ${state.streak} days</p>
+      <p>Words: ${state.entries.length.toLocaleString()}</p>
+      <p>Completed answers: ${state.completed}</p>
+    </div>
+    <div class="result">
+      <h3>Reset progress</h3>
+      <p>This removes your saved progress and imported/downloaded words.</p>
+      <button class="small" id="reset">Reset everything</button>
+    </div>
+  `);
+  $("reset").onclick=()=>{
+    if(!confirm("Reset all progress and word additions?"))return;
+    localStorage.removeItem(STORAGE);
+    state={entries:starterEntries(),xp:0,streak:0,lastDay:"",turn:0,completed:0,stats:{}};
+    save();questionNumber=0;updateStats();closeModal();nextQuestion();discoverWords();
+  };
+};
+
+/* Start with the offline collection, then quietly discover more words. */
+updateStats();
+nextQuestion();
+discoverWords();
+</script>
+</body>
+</html>
